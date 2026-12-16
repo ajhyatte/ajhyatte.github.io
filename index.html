@@ -1,56 +1,424 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="style.css">
-  <title>A.J. Hyatte</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A.J. Hyatte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: Sumi. An ink-black field, the name set large in a Japanese serif over one hairline, the three sections as small spaced capitals at the foot. */
+:root {
+  --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-goth: "Zen Kaku Gothic New", "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+  --bg: #0a0a0a; --ink: #f4f4f2; --muted: #9b9b97; --rule: #f4f4f2; --soft: #262626;
+  --pad: clamp(24px, 6vw, 88px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-goth); font-size: 16px; line-height: 1.75; letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Home ---------- */
+.home {
+  min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto;
+  padding: var(--pad); row-gap: 0;
+}
+.name {
+  font-family: var(--font-mincho); font-weight: 400; margin: 0; text-wrap: balance;
+  font-size: clamp(52px, 9vw, 128px); line-height: 1; letter-spacing: 0.02em;
+  padding-bottom: clamp(20px, 3vw, 36px); border-bottom: 1px solid var(--rule);
+}
+.lede { margin: clamp(20px, 3vw, 32px) 0 0; max-width: 30em; font-size: 15px; color: var(--muted); }
+.lede em { font-style: normal; color: var(--ink); }
+.nav { list-style: none; margin: 0; padding: 56px 0 0; align-self: end; display: grid; gap: 2px; }
+.nav a {
+  display: inline-flex; align-items: baseline; gap: 18px; text-decoration: none;
+  padding: 6px 10px; margin-left: -10px;
+  font-family: var(--font-goth); font-weight: 500; font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase;
+  transition: background 0.2s, color 0.2s;
+}
+.nav a:hover, .nav a:focus-visible { background: var(--ink); color: var(--bg); }
+.count { font-family: var(--font-goth); font-weight: 400; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.nav a:hover .count, .nav a:focus-visible .count { color: var(--bg); }
+.foot { margin: 0; padding-top: 32px; font-size: 12px; letter-spacing: 0.08em; color: var(--muted); }
+
+/* ---------- Drawer ---------- */
+.scrim { position: fixed; inset: 0; z-index: 4; background: rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.drawer {
+  position: fixed; z-index: 5; top: 0; left: 0; bottom: 0; width: min(760px, 100%);
+  background: var(--bg); color: var(--ink); border-right: 1px solid var(--rule);
+  transform: translateX(-100%); transition: transform 0.32s cubic-bezier(.2,.7,.2,1);
+  overflow-y: auto; padding: 32px clamp(20px, 5vw, 64px) 110px;
+}
+body.open .scrim { opacity: 1; pointer-events: auto; }
+body.open .drawer { transform: none; }
+@media (prefers-reduced-motion: reduce) { .scrim, .drawer, body, .nav a { transition: none; } }
+
+.drawer-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 52px; }
+.crumb { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.close {
+  font: inherit; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  background: none; border: 1px solid var(--ink); color: var(--ink); padding: 8px 16px; cursor: pointer; border-radius: 0;
+}
+.close:hover { background: var(--ink); color: var(--bg); }
+
+section[data-panel] { display: none; }
+section[data-panel].active { display: block; }
+h2 { font-family: var(--font-mincho); font-weight: 400; font-size: clamp(34px, 5vw, 50px); line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+.intro { color: var(--muted); margin: 0 0 40px; max-width: 34em; font-size: 15px; }
+h3 {
+  font-family: var(--font-goth); font-size: 11px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+  margin: 52px 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+}
+.entries { list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; }
+.entry .title { font-family: var(--font-mincho); font-size: 19px; line-height: 1.5; }
+.entry .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.entry p { margin: 8px 0 0; font-size: 15px; max-width: 36em; }
+.cv-row { display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 24px; }
+.cv-row .when { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); padding-top: 5px; font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--font-goth); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; border: 1px solid var(--ink); padding: 1px 6px; margin-left: 8px; vertical-align: 3px; }
+.alt { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.alt i { font-family: var(--font-mincho); font-style: normal; color: var(--ink); }
+.links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 12px; }
+.links a, a.dl { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+.links a:hover, a.dl:hover { background: var(--ink); color: var(--bg); }
+.shelf { list-style: none; padding: 0; margin: 0; }
+.shelf li { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 12px 0; border-bottom: 1px solid var(--soft); }
+.shelf li:last-child { border-bottom: 0; }
+.shelf .bk { font-family: var(--font-mincho); font-size: 17px; line-height: 1.45; }
+.shelf .by { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .cv-row { grid-template-columns: 1fr; }
+  .shelf li { grid-template-columns: 1fr; }
+  .shelf .by { text-align: left; white-space: normal; }
+}
+
+</style>
 </head>
-<body class="home">
-  <div class="aura" aria-hidden="true">
-    <span></span><span></span><span></span>
-    <!-- soft liquid ribbons -->
-    <svg class="ribbons" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <filter id="wide" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1600"><feGaussianBlur stdDeviation="28"/></filter>
-        <filter id="mid"  filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1600"><feGaussianBlur stdDeviation="10"/></filter>
-        <filter id="thin" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1600"><feGaussianBlur stdDeviation="2.5"/></filter>
-      </defs>
-      <g fill="none" stroke-linecap="round">
-        <g id="r1">
-          <path d="M-80 170 C 180 60, 380 300, 600 210 S 880 30, 1100 150" stroke="#2e2e2c" stroke-width="110" filter="url(#wide)"/>
-          <path d="M-80 170 C 180 60, 380 300, 600 210 S 880 30, 1100 150" stroke="#8d8c88" stroke-width="34" filter="url(#mid)" opacity=".85"/>
-          <path d="M-80 170 C 180 60, 380 300, 600 210 S 880 30, 1100 150" stroke="#f4f3ef" stroke-width="7" filter="url(#thin)"/>
-        </g>
-        <g>
-          <path d="M-80 880 C 220 760, 420 960, 700 860 S 960 720, 1100 800" stroke="#2e2e2c" stroke-width="120" filter="url(#wide)"/>
-          <path d="M-80 880 C 220 760, 420 960, 700 860 S 960 720, 1100 800" stroke="#8d8c88" stroke-width="30" filter="url(#mid)" opacity=".8"/>
-          <path d="M-80 880 C 220 760, 420 960, 700 860 S 960 720, 1100 800" stroke="#f4f3ef" stroke-width="5" filter="url(#thin)" opacity=".9"/>
-        </g>
-      </g>
-    </svg>
+<body>
+
+<main class="home">
+  <h1 class="name">A.J. Hyatte</h1>
+  <p class="lede">Recent M.A. grad in International Relations, working on <em>Latin American relations</em> with a focus on international political economy, development, and sustainability. Based in Washington, D.C.</p>
+
+  <ul class="nav">
+    <li><a href="#cv"><span class="label">CV</span><span class="count">Updated Dec 2026</span></a></li>
+    <li><a href="#writing"><span class="label">Writing samples</span></a></li>
+    <li><a href="#reading"><span class="label">Reading list</span></a></li>
+  </ul>
+
+  <p class="foot">ayannajhyatte@gmail.com · Hablo español</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-crumb" aria-hidden="true">
+  <div class="drawer-bar">
+    <span class="crumb" id="drawer-crumb">A.J. Hyatte</span>
+    <button class="close" id="close" type="button">Close</button>
   </div>
 
-  <header class="top label">
-    <span>Index</span>
-    <span>2026</span>
-  </header>
+  <!-- CV -->
+  <section data-panel="cv" aria-label="CV">
+    <h2>Curriculum Vitae</h2>
+    <p class="intro"><a class="dl" href="files/Hyatte_Ayanna_CV.pdf">Download CV (PDF)</a></p>
 
-  <main>
-    <h1 class="name">A.J. Hyatte</h1>
-    <p class="bio">I’m a recent MA graduate in International Relations from Syracuse University’s Maxwell School, focused on Latin American governance, political economy, and U.S.–Latin American relations.</p>
+    <h3>Education</h3>
+    <ul class="entries">
+      <li class="entry cv-row">
+        <div class="when">Dec 2025</div>
+        <div>
+          <div class="title">Master of Arts in International Relations</div>
+          <div class="meta">Maxwell School of Citizenship and Public Affairs, Syracuse University</div>
+          <p>Certificate of Advanced Study in Latin America &amp; Caribbean Studies. Lender Center for Social Justice Fellowship. Capstone: multi-day Arctic security war game simulation in partnership with the U.S. Army War College.</p>
+        </div>
+      </li>
+      <li class="entry cv-row">
+        <div class="when">Fall 2025</div>
+        <div>
+          <div class="title">Program Abroad</div>
+          <div class="meta">Pontificia Universidad Católica de Chile, Santiago</div>
+          <p>International Relations coursework conducted in Spanish. Independent comparative research project on neoliberal restructuring in Chile and Argentina, written in English and Spanish.</p>
+        </div>
+      </li>
+      <li class="entry cv-row">
+        <div class="when">Aug 2024</div>
+        <div>
+          <div class="title">Bachelor of Arts in Global Studies</div>
+          <div class="meta">Shepherd University, Shepherdstown, WV</div>
+          <p>Concentration in Global Governance &amp; Peace. Minor in Spanish. Capstone: "To What Extent Does Foreign Direct Investment Impact Sustainability in Latin America: A Comparative Study of Chile and Bolivia."</p>
+        </div>
+      </li>
+      <li class="entry cv-row">
+        <div class="when">Summer 2024</div>
+        <div>
+          <div class="title">Program Abroad</div>
+          <div class="meta">The Hague University of Applied Sciences, The Netherlands</div>
+          <p>Sustainable Entrepreneurial Thinking, Climate Resilience, and Comparative International Education.</p>
+        </div>
+      </li>
+    </ul>
 
-    <nav>
-      <a href="cv.html">CV <small>01</small></a>
-      <a href="reading.html">Reading list <small>02</small></a>
-    </nav>
+    <h3>Research experience</h3>
+    <ul class="entries">
+      <li class="entry cv-row">
+        <div class="when">Jul – Dec 2025</div>
+        <div>
+          <div class="title">Research Fellow</div>
+          <div class="meta">Museo de la Memoria y los Derechos Humanos, Santiago, Chile</div>
+          <p>Produced a 55-page archival report, in English with a Spanish version, documenting victims of the Pinochet dictatorship outside the political left. Searched roughly 3,000 Rettig and Valech commission cases, identified about forty candidates, and confirmed twenty, verifying each against judicial records, case files, and holdings at the Archivo Nacional.</p>
+        </div>
+      </li>
+      <li class="entry cv-row">
+        <div class="when">Jan – May 2025</div>
+        <div>
+          <div class="title">Research Intern</div>
+          <div class="meta">Just Results LLC, Remote</div>
+          <p>Historical research on green business and sustainable entrepreneurship, tracing market incentives and certification adoption to inform strategy for the firm's green certification.</p>
+        </div>
+      </li>
+    </ul>
 
-    <!-- contact -->
-    <p class="contact label">
-      <a href="mailto:ayannajhyatte@gmail.com">ayannajhyatte@gmail.com</a>
-      <span>Washington, D.C.</span>
-      <!-- <a href="https://www.linkedin.com/in/YOUR-HANDLE">LinkedIn</a> -->
-    </p>
-  </main>
+    <h3>Research reports</h3>
+    <ul class="entries">
+      <li class="entry">
+        <div class="title">The Chilean Dictatorship and Its Victims Outside of the Left</div>
+        <div class="meta">Museo de la Memoria y los Derechos Humanos, Santiago · Lender Center for Social Justice Fellowship, Syracuse University · English and Spanish versions · December 2025</div>
+      </li>
+    </ul>
+
+    <h3>Presentations</h3>
+    <ul class="entries">
+      <li class="entry cv-row">
+        <div class="when">Mar 2027</div>
+        <div>
+          <div class="title">"Violence Beyond the Body: Economic Dispossession under Dictatorship in Argentina and Chile" <span class="tag">Accepted</span></div>
+          <div class="meta">Southeastern Council of Latin American Studies (SECOLAS) 74th Annual Meeting, Charlotte, NC</div>
+        </div>
+      </li>
+      <li class="entry cv-row">
+        <div class="when">Dec 2025</div>
+        <div>
+          <div class="title">"Victims of the Chilean Dictatorship Outside the Left: Selected Cases"</div>
+          <div class="meta">Fellows Presentation, Museo de la Memoria y los Derechos Humanos, Santiago · Delivered in Spanish</div>
+        </div>
+      </li>
+    </ul>
+
+    <h3>Selected research papers</h3>
+    <ul class="entries">
+      <li class="entry">
+        <div class="title">"Divergent Legacies: Understanding the Origins and Factors of Long-term Outcomes of Neoliberal Restructuring in Chile and Argentina"</div>
+        <div class="meta">Independent research, Pontificia Universidad Católica de Chile · 2026</div>
+      </li>
+      <li class="entry">
+        <div class="title">"Rethinking Water Governance and Scarcity in the U.S.-Mexico Borderlands"</div>
+        <div class="meta">Policy memo, Syracuse University · 2025</div>
+      </li>
+      <li class="entry">
+        <div class="title">"Beyond Pura Vida: Understanding Inequality, Poverty, and Urbanization in Costa Rica"</div>
+        <div class="meta">Graduate seminar paper, Syracuse University · 2025</div>
+      </li>
+    </ul>
+
+    <h3>Teaching</h3>
+    <ul class="entries">
+      <li class="entry cv-row">
+        <div class="when">Aug 2023 – Apr 2024</div>
+        <div>
+          <div class="title">Academic Tutor</div>
+          <div class="meta">Shepherd University</div>
+          <p>Introductory geography, political science, and economics.</p>
+        </div>
+      </li>
+    </ul>
+
+    <h3>Awards, honors &amp; fellowships</h3>
+    <ul class="entries">
+      <li class="entry cv-row"><div class="when">2025</div><div><div class="title">Lender Center for Social Justice Fellowship</div><div class="meta">Syracuse University</div></div></li>
+      <li class="entry cv-row"><div class="when">2024</div><div><div class="title">Keith Sherin Global Leaders Fellowship</div><div class="meta">Shepherd University</div></div></li>
+      <li class="entry cv-row"><div class="when">2024</div><div><div class="title">Most Outstanding Research in Global Studies</div><div class="meta">Shepherd University</div></div></li>
+      <li class="entry cv-row"><div class="when">2023</div><div><div class="title">DMV Women of AT&amp;T Scholarship</div></div></li>
+      <li class="entry cv-row"><div class="when">2023</div><div><div class="title">Phi Beta Delta Honor Society for International Education</div><div class="meta">Inducted</div></div></li>
+      <li class="entry cv-row"><div class="when">2022 – 2024</div><div><div class="title">Dean's List</div><div class="meta">Shepherd University, four semesters</div></div></li>
+    </ul>
+
+    <h3>Professional memberships</h3>
+    <ul class="entries">
+      <li class="entry cv-row"><div class="when">2026 – present</div><div><div class="title">Southeastern Council of Latin American Studies (SECOLAS)</div></div></li>
+      <li class="entry cv-row"><div class="when">2023 – present</div><div><div class="title">Phi Beta Delta Honor Society for International Education</div></div></li>
+    </ul>
+
+    <h3>Languages &amp; research skills</h3>
+    <ul class="entries">
+      <li class="entry"><div class="title">English (native) · Spanish (professional working proficiency)</div></li>
+      <li class="entry"><p>Archival and legal document research in Spanish · Comparative historical method · Spanish-English translation and bilingual research writing · Regression analysis (SPSS, Stata) · R · Excel</p></li>
+    </ul>
+
+    <h3>Professional experience</h3>
+    <ul class="entries">
+      <li class="entry cv-row">
+        <div class="when">May 2021 – Aug 2024</div>
+        <div>
+          <div class="title">Administrative Assistant, Resident Assistant, Front Desk Assistant</div>
+          <div class="meta">Shepherd University Residence Life</div>
+          <p>Administrative support to executive staff and residential operations for 70+ students; logistics, contracts, and vendor relationships for 35+ organizations during summer conference programming.</p>
+        </div>
+      </li>
+      <li class="entry cv-row">
+        <div class="when">May – Nov 2021</div>
+        <div>
+          <div class="title">Financial Assistant</div>
+          <div class="meta">Daikaya Group, Washington, D.C.</div>
+          <p>Purchasing, payroll, and invoices across five restaurants.</p>
+        </div>
+      </li>
+    </ul>
+
+    <h3>Service &amp; leadership</h3>
+    <ul class="entries">
+      <li class="entry cv-row"><div class="when">Sep 2024 – Aug 2025</div><div><div class="title">International Student Representative</div><div class="meta">Public Administration &amp; International Relations Association Executive Board, Syracuse University</div></div></li>
+      <li class="entry cv-row"><div class="when">Feb 2023 – Aug 2024</div><div><div class="title">Board Member</div><div class="meta">Phi Beta Delta Honor Society for International Education, Shepherd University</div></div></li>
+      <li class="entry cv-row"><div class="when">Sep 2022 – Aug 2024</div><div><div class="title">Social Media Director</div><div class="meta">Global Shepherd Students, Shepherd University</div></div></li>
+      <li class="entry cv-row"><div class="when">Aug 2022 – Jan 2023</div><div><div class="title">Intern</div><div class="meta">International Affairs Office, Shepherd University</div></div></li>
+      <li class="entry cv-row"><div class="when">Aug 2021 – Dec 2023</div><div><div class="title">Member</div><div class="meta">Shepherd Environmental Organization</div></div></li>
+    </ul>
+  </section>
+
+  <!-- WRITING SAMPLES -->
+  <section data-panel="writing" aria-label="Writing samples">
+    <h2>Writing samples</h2>
+    <p class="intro">Reports, research papers, and policy writing on Latin American political economy, development, and sustainability.</p>
+
+    <h3>Research reports</h3>
+    <ul class="entries">
+      <li class="entry">
+        <div class="title">The Chilean Dictatorship (1973-1990) and Its Victims Outside of the Left</div>
+        <div class="meta">Lender Center for Social Justice, Syracuse University, with the Museo de la Memoria y los Derechos Humanos, Santiago · December 2025</div>
+        <p>An archival report on twenty victims of the Pinochet dictatorship outside the political left, each verified against Rettig and Valech commission files, judicial records, and holdings at the Archivo Nacional.</p>
+        <div class="links"><a href="files/Hyatte_Victims_Outside_the_Left_EN.pdf">English (PDF)</a><a href="files/Hyatte_Victimas_Fuera_de_la_Izquierda_ES.pdf">Español (PDF)</a></div>
+      </li>
+    </ul>
+
+    <h3>Research papers</h3>
+    <ul class="entries">
+      <li class="entry">
+        <div class="title">Divergent Legacies: Understanding the Origins and Factors of Long-term Outcomes of Neoliberal Restructuring in Chile and Argentina</div>
+        <div class="meta">Independent research · Pontificia Universidad Católica de Chile · 2026</div>
+        <p>Why did the same neoliberal experiment end in economic collapse in Argentina but stability in Chile, and how did Chile's apparent success produce its own crisis in 2019? The paper traces the divergence to the nature of centralized authoritarian power: seventeen years of streamlined institutional capacity let Pinochet entrench market orthodoxy, while Argentina's junta lacked that coherence and left its democratic successors caught between consolidating the model and abandoning it.</p>
+        <div class="links"><a href="files/Hyatte_Divergent_Legacies_EN.pdf">English (PDF)</a><a href="files/Hyatte_Legados_Divergentes_ES.pdf">Español (PDF)</a></div>
+      </li>
+      <li class="entry">
+        <div class="title">Beyond Pura Vida: Understanding Inequality, Poverty, and Urbanization in Costa Rica</div>
+        <div class="meta">Graduate seminar paper · Syracuse University · 2025</div>
+        <p>Traces the drivers of inequality, poverty, and urbanization in Costa Rica, centered on the Greater Metropolitan Area, across four periods from the pre-colonial era to the neoliberal state. The paper argues that the stability and welfare-state success behind Costa Rica's reputation for exceptionalism have deepened regional disparities, shaped by export dependency, migration from Nicaragua, and spatial development, and closes with proposals aimed at their root causes.</p>
+        <div class="links"><a href="files/Hyatte_Beyond_Pura_Vida.pdf">Read (PDF)</a></div>
+      </li>
+      <li class="entry">
+        <div class="title">To What Extent Does Foreign Direct Investment Impact Sustainability in Latin America: A Comparative Study of Chile and Bolivia</div>
+        <div class="meta">Undergraduate capstone · Shepherd University · 2024</div>
+        <p>A comparative case study testing whether higher FDI inflows lower sustainability. The findings point instead to governance, as a condition that comes before investment, as the stronger influence on sustainability.</p>
+        <div class="links"><a href="files/Hyatte_Capstone_FDI_Sustainability.pdf">Read (PDF)</a></div>
+      </li>
+    </ul>
+
+    <h3>Policy writing</h3>
+    <ul class="entries">
+      <li class="entry">
+        <div class="title">Rethinking Water Governance and Scarcity in the U.S.-Mexico Borderlands</div>
+        <div class="meta">Policy memo · Syracuse University · 2025</div>
+        <p>Drought, industrial demand, and urban growth have outpaced the 1944 Water Treaty. Comparing Eagle Pass/Piedras Negras with Mexicali/Tijuana, the memo argues for a regional approach to shared water in place of a zero-sum, binational framing.</p>
+        <div class="links"><a href="files/Hyatte_Water_Governance_Memo.pdf">Read (PDF)</a></div>
+      </li>
+      <li class="entry">
+        <div class="title">Diversificación estratégica de las exportaciones de las PYME costarricenses hacia China <span class="tag" lang="en">Spanish</span></div>
+        <div class="meta">Policy brief · Pontificia Universidad Católica de Chile · 2025</div>
+        <p>Costa Rica imports roughly ten times more from China than it exports there, and few of its small and medium-sized firms reach the Chinese market. The brief recommends a targeted export program for high-value niche sectors to rebalance the relationship.</p>
+        <div class="links"><a href="files/Hyatte_PYME_China_Policy_Brief_ES.pdf">Leer (PDF)</a></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- READING LIST -->
+  <section data-panel="reading" aria-label="Reading list">
+    <h2>Reading list</h2>
+    <p class="intro">Books on diplomacy, security, development, and Latin America.</p>
+
+    <h3>Up next</h3>
+    <ul class="shelf">
+      <li><span class="bk">The Jakarta Method: Washington's Anticommunist Crusade and the Mass Murder Program that Shaped Our World</span><span class="by">Vincent Bevins · 2020</span></li>
+      <li><span class="bk">How to Blow Up a Pipeline</span><span class="by">Andreas Malm · 2021</span></li>
+      <li><span class="bk">Fossil Capital: The Rise of Steam Power and the Roots of Global Warming</span><span class="by">Andreas Malm · 2016</span></li>
+    </ul>
+
+    <h3>Read</h3>
+    <ul class="shelf">
+      <li><span class="bk">The Economic History of Latin America Since Independence</span><span class="by">Victor Bulmer-Thomas · 2003</span></li>
+      <li><span class="bk">Undocumented: How Immigration Became Illegal</span><span class="by">Aviva Chomsky · 2014</span></li>
+      <li><span class="bk">Los años del Cóndor</span><span class="by">John Dinges</span></li>
+      <li><span class="bk">Theories of International Politics and Zombies</span><span class="by">Daniel W. Drezner · 2011</span></li>
+      <li><span class="bk">War on Peace: The End of Diplomacy and the Decline of American Influence</span><span class="by">Ronan Farrow · 2018</span></li>
+      <li><span class="bk">The Shock Doctrine: The Rise of Disaster Capitalism</span><span class="by">Naomi Klein · 2007</span></li>
+      <li><span class="bk">The Pinochet File: A Declassified Dossier on Atrocity and Accountability</span><span class="by">Peter Kornbluh · 2003</span></li>
+      <li><span class="bk">Zero Fail: The Rise and Fall of the Secret Service</span><span class="by">Carol Leonnig · 2021</span></li>
+      <li><span class="bk">Democracy in Hard Places</span><span class="by">Scott Mainwaring &amp; Tarek Masoud, eds. · 2022</span></li>
+      <li><span class="bk">Corona, Climate, Chronic Emergency: War Communism in the Twenty-First Century</span><span class="by">Andreas Malm · 2020</span></li>
+      <li><span class="bk">This Is How They Tell Me the World Ends: The Cyberweapons Arms Race</span><span class="by">Nicole Perlroth · 2021</span></li>
+      <li><span class="bk">Dreamland: The True Tale of America's Opiate Epidemic</span><span class="by">Sam Quinones · 2015</span></li>
+    </ul>
+  </section>
+</aside>
+
+
+
+<script>
+(function () {
+  var panels = ["cv", "writing", "reading"];
+  var names = { cv: "CV", writing: "Writing samples", reading: "Reading list" };
+  var body = document.body;
+  var drawer = document.getElementById("drawer");
+  var crumb = document.getElementById("drawer-crumb");
+  var closeBtn = document.getElementById("close");
+  var lastTrigger = null;
+
+  function show(id) {
+    var open = panels.indexOf(id) !== -1;
+    document.querySelectorAll("section[data-panel]").forEach(function (s) {
+      s.classList.toggle("active", s.getAttribute("data-panel") === id);
+    });
+    body.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) {
+      crumb.textContent = "A.J. Hyatte / " + names[id];
+      drawer.scrollTop = 0;
+      closeBtn.focus({ preventScroll: true });
+    } else if (lastTrigger) {
+      lastTrigger.focus({ preventScroll: true });
+    }
+  }
+  function route() { show(location.hash.replace("#", "")); }
+  function close() {
+    if (location.hash) { history.replaceState(null, "", location.pathname + location.search); }
+    show("");
+  }
+  document.querySelectorAll(".nav a").forEach(function (a) {
+    a.addEventListener("click", function () { lastTrigger = a; });
+  });
+  closeBtn.addEventListener("click", close);
+  document.getElementById("scrim").addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && body.classList.contains("open")) close(); });
+  window.addEventListener("hashchange", route);
+
+  route();
+})();
+</script>
 </body>
 </html>
